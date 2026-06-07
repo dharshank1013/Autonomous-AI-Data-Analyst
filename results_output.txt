@@ -1,0 +1,5 @@
+2026-04-10 14:16:13,595 - Register sycl bitsandbytes kernels for XPU
+2026-04-10 17:20:12,031 - Register sycl bitsandbytes kernels for XPU
+2026-04-10 17:29:51,709 - Register sycl bitsandbytes kernels for XPU
+2026-04-10 17:52:53,356 - Register sycl bitsandbytes kernels for XPU
+2026-04-10 17:57:46,169 - Register sycl bitsandbytes kernels for XPU

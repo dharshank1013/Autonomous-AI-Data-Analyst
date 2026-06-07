@@ -1,0 +1,266 @@
+instruction,response
+"Write pandas code to calculate the average of a column named 'Price'.","mean_price = df['Price'].mean()
+print(f'The average price is: {mean_price:.2f}')"
+"How do I drop missing values in a dataframe?","df_cleaned = df.dropna()
+print(f'Dropped rows. New shape: {df_cleaned.shape}')"
+"Calculate total sales per month from a 'date' column and a 'sales' column.","df['date'] = pd.to_datetime(df['date'])
+monthly_sales = df.groupby(df['date'].dt.to_period('M'))['sales'].sum()
+print(monthly_sales)"
+"Find the top 5 customers who spent the most, but only include those from the 'US' region.","us_customers = df[df['region'] == 'US']
+top_5 = us_customers.groupby('customer_id')['spent'].sum().nlargest(5)
+print('Top 5 US Customers:')
+print(top_5)"
+"Merge two dataframes, df1 and df2, on the 'user_id' column using a left join. Fill missing statuses with 'Unknown'.","merged_df = pd.merge(df1, df2, on='user_id', how='left')
+merged_df['status'].fillna('Unknown', inplace=True)
+print(merged_df.head())"
+"Create a new column 'profit_margin' which is (revenue - cost) / revenue, and format it as a percentage.","df['profit_margin'] = ((df['revenue'] - df['cost']) / df['revenue']) * 100
+df['profit_margin'] = df['profit_margin'].round(2).astype(str) + '%'
+print(df[['revenue', 'cost', 'profit_margin']].head())"
+"Write code to remove outliers from the 'salary' column using the IQR method.","Q1 = df['salary'].quantile(0.25)
+Q3 = df['salary'].quantile(0.75)
+IQR = Q3 - Q1
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+filtered_df = df[(df['salary'] >= lower_bound) & (df['salary'] <= upper_bound)]
+print(f'Original rows: {len(df)}, After removing outliers: {len(filtered_df)}')
+print(filtered_df['salary'].describe())"
+"Create a pivot table showing the average test score for each subject, broken down by gender.","pivot = pd.pivot_table(df, values='test_score', index='subject', columns='gender', aggfunc='mean')
+print('Average Scores by Subject and Gender:')
+print(pivot)"
+"How do I rename multiple columns in a dataframe at once?","df.rename(columns={'old_name1': 'new_name1', 'old_name2': 'new_name2', 'old_name3': 'new_name3'}, inplace=True)
+print('Columns renamed successfully.')
+print(df.columns.tolist())"
+"Filter rows where the 'age' column is between 25 and 45 (inclusive).","filtered_df = df[(df['age'] >= 25) & (df['age'] <= 45)]
+print(f'Rows matching age filter: {len(filtered_df)}')
+print(filtered_df.head())"
+"How do I check for duplicate rows and remove them?","duplicates = df.duplicated().sum()
+print(f'Number of duplicate rows: {duplicates}')
+df_no_dupes = df.drop_duplicates()
+print(f'Shape after removing duplicates: {df_no_dupes.shape}')"
+"Calculate the cumulative sum of the 'revenue' column sorted by date.","df['date'] = pd.to_datetime(df['date'])
+df_sorted = df.sort_values('date')
+df_sorted['cumulative_revenue'] = df_sorted['revenue'].cumsum()
+print(df_sorted[['date', 'revenue', 'cumulative_revenue']].head(10))"
+"Write code to encode the 'category' column using one-hot encoding.","import pandas as pd
+encoded = pd.get_dummies(df['category'], prefix='category')
+df = pd.concat([df, encoded], axis=1)
+df.drop(columns=['category'], inplace=True)
+print('One-hot encoding complete.')
+print(df.head())"
+"Find all rows where the 'email' column contains a Gmail address.","gmail_users = df[df['email'].str.contains('@gmail.com', na=False)]
+print(f'Gmail users found: {len(gmail_users)}')
+print(gmail_users[['name', 'email']].head())"
+"Normalize the 'score' column to a range between 0 and 1.","min_score = df['score'].min()
+max_score = df['score'].max()
+df['score_normalized'] = (df['score'] - min_score) / (max_score - min_score)
+print('Normalization complete.')
+print(df[['score', 'score_normalized']].describe())"
+"Calculate the percentage of missing values for each column.","missing_pct = (df.isnull().sum() / len(df)) * 100
+missing_pct = missing_pct[missing_pct > 0].sort_values(ascending=False)
+print('Missing value percentages:')
+print(missing_pct)"
+"Write code to convert a 'timestamp' column from Unix epoch to datetime.","df['timestamp'] = pd.to_datetime(df['timestamp'], unit='s')
+print('Converted timestamps:')
+print(df['timestamp'].head())"
+"Find the correlation between 'age' and 'purchase_amount' and interpret it.","correlation = df['age'].corr(df['purchase_amount'])
+print(f'Correlation between age and purchase_amount: {correlation:.4f}')
+if abs(correlation) > 0.7:
+    print('Strong correlation detected.')
+elif abs(correlation) > 0.4:
+    print('Moderate correlation detected.')
+else:
+    print('Weak or no correlation detected.')"
+"Group by 'department' and calculate count, mean salary, and max salary.","summary = df.groupby('department')['salary'].agg(['count', 'mean', 'max'])
+summary.columns = ['headcount', 'avg_salary', 'max_salary']
+summary['avg_salary'] = summary['avg_salary'].round(2)
+print('Department Salary Summary:')
+print(summary)"
+"Write a function to classify customers into 'Low', 'Medium', or 'High' value based on total spend.","def classify_customer(spend):
+    if spend < 500:
+        return 'Low'
+    elif spend < 2000:
+        return 'Medium'
+    else:
+        return 'High'
+
+df['customer_tier'] = df['total_spend'].apply(classify_customer)
+print('Customer tier distribution:')
+print(df['customer_tier'].value_counts())"
+"How do I split a full name column into first name and last name?","df[['first_name', 'last_name']] = df['full_name'].str.split(' ', n=1, expand=True)
+print('Name split complete.')
+print(df[['full_name', 'first_name', 'last_name']].head())"
+"Calculate a 7-day rolling average for the 'daily_visitors' column.","df['date'] = pd.to_datetime(df['date'])
+df = df.sort_values('date')
+df['rolling_avg_7d'] = df['daily_visitors'].rolling(window=7).mean().round(2)
+print('7-day rolling average:')
+print(df[['date', 'daily_visitors', 'rolling_avg_7d']].tail(14))"
+"Find the top 3 product categories by revenue and compute their share of total revenue.","category_revenue = df.groupby('category')['revenue'].sum()
+top_3 = category_revenue.nlargest(3)
+total_revenue = category_revenue.sum()
+top_3_pct = (top_3 / total_revenue * 100).round(2)
+print('Top 3 Categories by Revenue:')
+for cat, rev in top_3.items():
+    print(f'  {cat}: ${rev:,.2f} ({top_3_pct[cat]}% of total)')"
+"Detect and print the data types and number of unique values for each column.","for col in df.columns:
+    dtype = df[col].dtype
+    n_unique = df[col].nunique()
+    print(f'{col}: dtype={dtype}, unique_values={n_unique}')"
+"Write code to resample daily sales data to weekly totals.","df['date'] = pd.to_datetime(df['date'])
+df = df.set_index('date')
+weekly_sales = df['sales'].resample('W').sum()
+print('Weekly Sales Totals:')
+print(weekly_sales)"
+"Fill missing values in 'age' with the median and in 'country' with the mode.","median_age = df['age'].median()
+df['age'].fillna(median_age, inplace=True)
+mode_country = df['country'].mode()[0]
+df['country'].fillna(mode_country, inplace=True)
+print(f'Filled age with median: {median_age}')
+print(f'Filled country with mode: {mode_country}')
+print(df[['age', 'country']].isnull().sum())"
+"Perform a group-by on 'city' and calculate the churn rate where churn=1 means churned.","churn_rate = df.groupby('city')['churn'].mean() * 100
+churn_rate = churn_rate.sort_values(ascending=False).round(2)
+print('Churn Rate by City (%):')
+print(churn_rate)"
+"Compute month-over-month percentage growth in revenue.","df['date'] = pd.to_datetime(df['date'])
+monthly = df.groupby(df['date'].dt.to_period('M'))['revenue'].sum()
+monthly_growth = monthly.pct_change() * 100
+monthly_growth = monthly_growth.round(2)
+print('Month-over-Month Revenue Growth (%):')
+print(monthly_growth)"
+"Extract the year, month, and day from a 'purchase_date' column into separate columns.","df['purchase_date'] = pd.to_datetime(df['purchase_date'])
+df['year'] = df['purchase_date'].dt.year
+df['month'] = df['purchase_date'].dt.month
+df['day'] = df['purchase_date'].dt.day
+print('Date parts extracted:')
+print(df[['purchase_date', 'year', 'month', 'day']].head())"
+"Write a custom aggregation: for each product, get total sales, avg rating, and number of reviews.","product_summary = df.groupby('product_id').agg(
+    total_sales=('sales', 'sum'),
+    avg_rating=('rating', 'mean'),
+    review_count=('review_id', 'count')
+).round(2)
+print('Product Performance Summary:')
+print(product_summary.sort_values('total_sales', ascending=False).head(10))"
+"How do I stack two dataframes vertically and reset the index?","combined_df = pd.concat([df1, df2], ignore_index=True)
+print(f'Combined shape: {combined_df.shape}')
+print(combined_df.head())"
+"Write code to apply standard scaling (z-score normalization) to all numeric columns.","from sklearn.preprocessing import StandardScaler
+numeric_cols = df.select_dtypes(include='number').columns
+scaler = StandardScaler()
+df[numeric_cols] = scaler.fit_transform(df[numeric_cols])
+print('Standard scaling applied to numeric columns:')
+print(df[numeric_cols].describe())"
+"Find customers who have made more than 3 purchases and whose average order value exceeds $200.","customer_stats = df.groupby('customer_id').agg(
+    purchase_count=('order_id', 'count'),
+    avg_order_value=('order_value', 'mean')
+)
+valuable_customers = customer_stats[
+    (customer_stats['purchase_count'] > 3) &
+    (customer_stats['avg_order_value'] > 200)
+]
+print(f'High-value customers found: {len(valuable_customers)}')
+print(valuable_customers.sort_values('avg_order_value', ascending=False).head())"
+"Write code to check if 'transaction_date' has any future dates relative to today.","import pandas as pd
+from datetime import date
+df['transaction_date'] = pd.to_datetime(df['transaction_date'])
+today = pd.Timestamp(date.today())
+future_dates = df[df['transaction_date'] > today]
+print(f'Future-dated transactions: {len(future_dates)}')
+if not future_dates.empty:
+    print(future_dates[['transaction_id', 'transaction_date']])"
+"Create a frequency table showing count and percentage for the 'payment_method' column.","freq = df['payment_method'].value_counts()
+freq_pct = (freq / len(df) * 100).round(2)
+freq_table = pd.DataFrame({'count': freq, 'percentage': freq_pct})
+print('Payment Method Distribution:')
+print(freq_table)"
+"Calculate the average number of days between order date and delivery date.","df['order_date'] = pd.to_datetime(df['order_date'])
+df['delivery_date'] = pd.to_datetime(df['delivery_date'])
+df['days_to_deliver'] = (df['delivery_date'] - df['order_date']).dt.days
+avg_days = df['days_to_deliver'].mean()
+print(f'Average delivery time: {avg_days:.1f} days')
+print(df['days_to_deliver'].describe())"
+"Write code to find the second highest salary in the company.","second_highest = df['salary'].drop_duplicates().nlargest(2).iloc[-1]
+print(f'Second highest salary: ${second_highest:,.2f}')
+employees = df[df['salary'] == second_highest]
+print(employees[['employee_name', 'salary']])"
+"Identify columns with more than 30% missing data and drop them.","threshold = 0.3
+missing_frac = df.isnull().mean()
+cols_to_drop = missing_frac[missing_frac > threshold].index.tolist()
+print(f'Dropping columns with >30% missing: {cols_to_drop}')
+df.drop(columns=cols_to_drop, inplace=True)
+print(f'Remaining columns: {df.columns.tolist()}')"
+"Write code to detect and label anomalies in 'response_time' using z-score.","from scipy import stats
+df['z_score'] = stats.zscore(df['response_time'])
+df['is_anomaly'] = df['z_score'].abs() > 3
+anomaly_count = df['is_anomaly'].sum()
+print(f'Anomalies detected: {anomaly_count}')
+print(df[df['is_anomaly']][['response_time', 'z_score']].head())"
+"Compute the Pearson correlation matrix for all numeric columns and print the top 5 strongest pairs.","import itertools
+numeric_df = df.select_dtypes(include='number')
+corr_matrix = numeric_df.corr()
+pairs = []
+for col1, col2 in itertools.combinations(corr_matrix.columns, 2):
+    pairs.append((col1, col2, abs(corr_matrix.loc[col1, col2])))
+pairs_sorted = sorted(pairs, key=lambda x: x[2], reverse=True)
+print('Top 5 Strongest Correlation Pairs:')
+for col1, col2, corr in pairs_sorted[:5]:
+    print(f'  {col1} <-> {col2}: {corr:.4f}')"
+"Write code to bin the 'age' column into age groups and count each group.","bins = [0, 18, 25, 35, 50, 65, 100]
+labels = ['<18', '18-24', '25-34', '35-49', '50-64', '65+']
+df['age_group'] = pd.cut(df['age'], bins=bins, labels=labels, right=False)
+age_dist = df['age_group'].value_counts().sort_index()
+print('Age Group Distribution:')
+print(age_dist)"
+"Calculate the retention rate: users active in both month M and M+1.","df['month'] = pd.to_datetime(df['date']).dt.to_period('M')
+months = sorted(df['month'].unique())
+for i in range(len(months) - 1):
+    m1_users = set(df[df['month'] == months[i]]['user_id'])
+    m2_users = set(df[df['month'] == months[i+1]]['user_id'])
+    retained = m1_users & m2_users
+    rate = len(retained) / len(m1_users) * 100 if m1_users else 0
+    print(f'{months[i]} -> {months[i+1]}: Retention = {rate:.1f}% ({len(retained)}/{len(m1_users)})')"
+"Write code to export cleaned data to CSV and print a summary.","output_path = 'cleaned_data.csv'
+df.to_csv(output_path, index=False)
+print(f'Data exported to: {output_path}')
+print(f'Total rows: {len(df)}, Total columns: {len(df.columns)}')
+print(f'Columns: {df.columns.tolist()}')"
+"Find the most common value (mode) for every categorical column.","cat_cols = df.select_dtypes(include='object').columns
+print('Mode for each categorical column:')
+for col in cat_cols:
+    mode_val = df[col].mode()[0]
+    mode_count = df[col].value_counts().iloc[0]
+    print(f'  {col}: {mode_val!r} (appears {mode_count} times)')"
+"Calculate lifetime value (LTV) per customer: sum of all purchases, sorted descending.","ltv = df.groupby('customer_id')['purchase_amount'].sum().sort_values(ascending=False)
+ltv.name = 'lifetime_value'
+print('Top 10 Customers by Lifetime Value:')
+print(ltv.head(10).apply(lambda x: f'${x:,.2f}'))"
+"Write code to compare summary statistics before and after removing outliers.","print('--- Before Outlier Removal ---')
+print(df['revenue'].describe())
+Q1 = df['revenue'].quantile(0.25)
+Q3 = df['revenue'].quantile(0.75)
+IQR = Q3 - Q1
+df_clean = df[(df['revenue'] >= Q1 - 1.5 * IQR) & (df['revenue'] <= Q3 + 1.5 * IQR)]
+print('\n--- After Outlier Removal ---')
+print(df_clean['revenue'].describe())"
+"Create a new boolean column 'is_weekend' based on the 'order_date' column.","df['order_date'] = pd.to_datetime(df['order_date'])
+df['is_weekend'] = df['order_date'].dt.dayofweek >= 5
+weekend_orders = df['is_weekend'].sum()
+print(f'Weekend orders: {weekend_orders} out of {len(df)} ({weekend_orders/len(df)*100:.1f}%)')"
+"Reshape data from wide to long format using melt on monthly sales columns.","month_cols = [col for col in df.columns if col.startswith('month_')]
+df_long = df.melt(id_vars=['product_id'], value_vars=month_cols, var_name='month', value_name='sales')
+df_long['month'] = df_long['month'].str.replace('month_', '')
+print(f'Reshaped from {df.shape} to {df_long.shape}')
+print(df_long.head())"
+"Write code to do a full outer join of df1 and df2 and flag rows that exist only in one dataframe.","merged = pd.merge(df1, df2, on='id', how='outer', indicator=True)
+only_in_df1 = (merged['_merge'] == 'left_only').sum()
+only_in_df2 = (merged['_merge'] == 'right_only').sum()
+in_both = (merged['_merge'] == 'both').sum()
+print(f'Only in df1: {only_in_df1}')
+print(f'Only in df2: {only_in_df2}')
+print(f'In both: {in_both}')
+print(merged.head())"
+"Write code to calculate the Compound Annual Growth Rate (CAGR) for revenue over N years.","first_year_rev = df[df['year'] == df['year'].min()]['revenue'].sum()
+last_year_rev = df[df['year'] == df['year'].max()]['revenue'].sum()
+n_years = df['year'].max() - df['year'].min()
+cagr = ((last_year_rev / first_year_rev) ** (1 / n_years) - 1) * 100
+print(f'Revenue CAGR over {n_years} years: {cagr:.2f}%')
+print(f'  Start: ${first_year_rev:,.0f}  ->  End: ${last_year_rev:,.0f}')"

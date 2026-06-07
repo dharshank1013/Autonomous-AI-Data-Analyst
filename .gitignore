@@ -1,0 +1,12 @@
+# Ignore the massive environment/dependency folder
+genai/
+
+# Ignore the heavy AI model weights and checkpoints
+qwen-coder-3b-local/
+qwen_finetuned_results/
+qwen_finetuned_final/
+
+# Ignore datasets and local environments
+venv/
+.venv/
+project_data/

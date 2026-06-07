@@ -1,0 +1,7 @@
+instruction,response
+"Write pandas code to calculate the average of a column named 'Price'.","df['Price'].mean()"
+"How do I drop missing values in a dataframe?","df.dropna(inplace=True)"
+"Write code to plot a bar chart of sales by month.","df.groupby('month')['sales'].sum().plot(kind='bar')"
+"Write pandas code to filter rows where age is greater than 30.","df[df['age'] > 30]"
+"How to fill NaN values with zero in pandas?","df.fillna(0, inplace=True)"
+"Rename a column from 'old_name' to 'new_name'.","df.rename(columns={'old_name': 'new_name'}, inplace=True)"

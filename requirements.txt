@@ -1,0 +1,5 @@
+torch
+ipex-llm[all]
+transformers==4.46.0
+pandas
+peft
